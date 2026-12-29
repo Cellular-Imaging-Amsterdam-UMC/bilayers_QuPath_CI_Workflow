@@ -1,6 +1,7 @@
 """Local CI Workflow launcher. With no arguments, choose the bundle, input and output interactively."""
 from contextlib import nullcontext
 import os
+import re
 from pathlib import Path
 import shutil
 import subprocess
@@ -52,6 +53,33 @@ def choose():
         root.destroy()
 
 
+def windows_java(env):
+    """Choose Java 25 for this process only, leaving the global JDK untouched."""
+    candidates = []
+    for key in ("QUPATH_JAVA_HOME", "JAVA_HOME"):
+        if env.get(key):
+            candidates.append(Path(env[key]) / "bin/java.exe")
+    on_path = shutil.which("java")
+    if on_path:
+        candidates.append(Path(on_path))
+    programs = Path(env.get("LOCALAPPDATA", Path.home() / "AppData/Local")) / "Programs"
+    system = Path(env.get("ProgramFiles", "C:/Program Files"))
+    for folder in (programs / "QuPathDevJdk", programs / "Eclipse Adoptium",
+                   system / "Eclipse Adoptium", system / "Java", system / "Microsoft"):
+        candidates.extend(sorted(folder.glob("jdk-25*/bin/java.exe"), reverse=True))
+    for java in dict.fromkeys(candidates):
+        if not java.is_file():
+            continue
+        try:
+            result = subprocess.run([java, "-version"], stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                                    timeout=10)
+        except (OSError, subprocess.TimeoutExpired):
+            continue
+        if result.returncode == 0 and re.search(rb'version "25[."]', result.stdout):
+            return java.parent.parent
+    raise ValueError("Install Java 25 or point QUPATH_JAVA_HOME to its installation directory")
+
+
 def run(args):
     source = Path(args.infolder).resolve(strict=True)
     package = Path(args.workflow_bundle).resolve(strict=True)
@@ -87,8 +115,8 @@ def run(args):
                             "CI_TRACKASTRA_MODELS": "trackastra"}.items():
             env[key] = str(base / "models" / subdir)
         env["STARDIST_LOCAL_MODELS_PATH"] = str(base / "stardist_models")
-        if not shutil.which("java") and not (Path(env.get("JAVA_HOME", "")) / "bin/java.exe").exists():
-            raise ValueError("Install Java 25 or point JAVA_HOME to it")
+        env["JAVA_HOME"] = str(windows_java(env))
+        env["PATH"] = str(Path(env["JAVA_HOME"]) / "bin") + os.pathsep + env["PATH"]
         command = [python, "-B", ROOT / "wrapper.py", "--infolder", source, "--outfolder", dest,
                    "--workflow-bundle", package, *extra]
         return subprocess.call(command, env=env)

@@ -27,7 +27,7 @@ docker build -t local/bilayers_qupath_ci_workflow:v0.1.0 .
 python launcher.py --infolder samples --outfolder out --workflow-bundle demo.ciworkflow.zip --animation
 ```
 
-On Windows, double-click **launch.cmd** for the file picker or pass the same command-line arguments. Without Docker use `launch.cmd --engine windows --infolder samples --outfolder out --workflow-bundle demo.ciworkflow.zip`. Native execution needs a configured Windows Standalone Full installation with CI Workflow 0.1.52, its Python environment and Java 25 on PATH or in JAVA_HOME. Set `--standalone` if it is outside the adjacent QuPath7-StandAlone-Full folder. The optional file picker uses Tk.
+On Windows, double-click **launch.cmd** for the file picker or pass the same command-line arguments. Without Docker use `launch.cmd --engine windows --infolder samples --outfolder out --workflow-bundle demo.ciworkflow.zip`. Native execution needs a configured Windows Standalone Full installation with CI Workflow 0.1.52, its Python environment and Java 25. The launcher checks QUPATH_JAVA_HOME, JAVA_HOME, PATH and common Windows JDK directories. It leaves the global Java version unchanged. Set `--standalone` if Standalone is outside the adjacent QuPath7-StandAlone-Full folder. The optional file picker uses Tk.
 
 The launcher mounts input and models read-only. Point `--models` to an alternate model root, e.g. one containing cellpose3/cyto3. Docker jobs run offline. Use `--scratch` with a large local temporary disk for long plates. Choose a new or empty destination outside the input folder.
 
@@ -35,7 +35,7 @@ The launcher mounts input and models read-only. Point `--models` to an alternate
 
 Follow the [operator guide](docs/biomero.md) once per installation.
 
-* In OMERO, attach the exported ZIP as a file, choose the source images **together** or one plate, then select **QuPath CI Workflow**. Use **OME-Zarr 0.4** for data transfer.
+* In OMERO, attach the exported ZIP as a file, choose the source images **together** or one plate, then select **QuPath CI Workflow** (shown as **Qupathci** on BIOMERO 2.9). Use **OME-Zarr 0.4** for data transfer.
 * Select the attachment for **CI Workflow package**. BIOMERO transfers it and supplies its path on Slurm. A path on your desktop is not accessible to the compute node.
 * Enable **Include HTML replay** for a standalone presentation. This changes presentation only. The analysis still uses the entire selection. Large replays can exhaust the CI Workflow media budget.
 * Collect the results through BIOMERO. Download the result archive to obtain the standalone HTML and files that your OMERO importer does not display directly.
@@ -59,6 +59,6 @@ Use one output per source field per Export step. A selection of multiple crops f
 * [Plate with labels](examples/plate-labels.json) applies QuPath watershed to DAPI. [Make the test data](docs/ngff.md#try-a-synthetic-plate).
 * [Time course](examples/frame-signal.json) measures a channel named Signal in three frames and returns its mean as a plot and table.
 
-These are editable QuPath graph files. Export one as a package before running the adapter. Run `python -m unittest discover -s tests` with NumPy 2, Zarr 3.1 and numcodecs, or use the container environment. The tests cover manifest integrity, rejection of unapproved code, cleanup, export filtering, HCS subsets and mask integrity.
+Download the [ready-to-run example ZIPs](https://github.com/Cellular-Imaging-Amsterdam-UMC/bilayers_QuPath_CI_Workflow/releases/tag/v0.1.0) or start with these editable QuPath graph files. Export an edited graph as a package before running the adapter. Run `python -m unittest discover -s tests` with NumPy 2, Zarr 3.1 and numcodecs, or use the container environment. The tests cover manifest integrity, rejection of unapproved code, cleanup, export filtering, HCS subsets and mask integrity.
 
 The CPU runtime includes supported Python model backends. Supply approved model weights separately. CUDA-only models, R scripts, GUI-dependent steps and interactive prompts are outside this Linux build. The wrapper is MIT licensed. QuPath, the CI extensions, model files and their dependencies retain their respective licenses.
