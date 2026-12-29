@@ -1,0 +1,119 @@
+citations:
+  - name: QuPath CI Workflow
+    doi: "https://github.com/Cellular-Imaging-Amsterdam-UMC/bilayers_QuPath_CI_Workflow"
+    license: MIT
+    description: "Run a CI Workflow package on selected OMERO images or one HCS plate. Return final plots, tables, OME-Zarr with optional labels, and an optional HTML replay."
+  - name: QuPath
+    doi: "https://doi.org/10.1038/s41598-017-17204-5"
+    license: GPL-3.0
+    description: "QuPath image analysis platform, Bankhead et al. (2017)."
+
+docker_image:
+  org: cellularimagingcf
+  name: bilayers_qupath_ci_workflow
+  tag: v0.1.0
+  platform: linux/amd64
+algorithm_folder_name: qupathci
+exec_function:
+  name: generate_cli_command
+  cli_command: python3 /opt/bilayers/wrapper.py
+  hidden_args: []
+
+inputs:
+  - name: infolder
+    type: image
+    label: Images or one plate
+    description: "OME-Zarr 0.4 stores. Match the source step in the workflow package."
+    cli_tag: --infolder
+    cli_order: 1
+    default: directory
+    optional: false
+    format: [zarr]
+    folder_name: /data/in
+    file_count: multiple
+    unique_string: ["*"]
+    section_id: inputs
+    mode: beginner
+    subtype: [intensity]
+    depth: true
+    timepoints: true
+    tiled: true
+    pyramidal: true
+  - name: workflow_bundle
+    type: file
+    label: CI Workflow package
+    description: "Select one .ciworkflow.zip attachment exported from CI Workflow. Packages with scripts or model files require operator approval."
+    cli_tag: --workflow-bundle
+    cli_order: 2
+    optional: false
+    format: [zip]
+    folder_name: /data/in
+    file_count: single
+    section_id: inputs
+    mode: beginner
+
+parameters:
+  - name: animation
+    type: checkbox
+    label: Include HTML replay
+    description: "Create a standalone workflow.html with previews and results. The analysis uses the full selection."
+    default: false
+    optional: true
+    cli_tag: --animation
+    cli_order: 3
+    section_id: parameters
+    mode: beginner
+
+outputs:
+  - name: outfolder
+    type: image
+    label: Final images
+    description: "One OME-Zarr per source and Export branch. Labels are nested in their image."
+    cli_tag: --outfolder
+    cli_order: 4
+    default: directory
+    optional: true
+    format: [zarr]
+    folder_name: /data/out
+    file_count: multiple
+    unique_string: ["*"]
+    section_id: outputs
+    mode: beginner
+    subtype: [intensity, label]
+    depth: true
+    timepoints: true
+    tiled: true
+    pyramidal: true
+  - name: plots
+    type: image
+    label: Analysis plots
+    description: Final PNG plots or images
+    cli_tag: "None"
+    optional: true
+    format: [png]
+    folder_name: /data/out
+    file_count: multiple
+    section_id: outputs
+    mode: beginner
+  - name: tables
+    type: measurement
+    label: Analysis and measurement tables
+    description: Tabular results and label indices
+    cli_tag: "None"
+    optional: true
+    format: [csv, tsv]
+    folder_name: /data/out
+    file_count: multiple
+    section_id: outputs
+    mode: beginner
+  - name: replay
+    type: file
+    label: HTML replay
+    description: Optional offline animation
+    cli_tag: "None"
+    optional: true
+    format: [html]
+    folder_name: /data/out
+    file_count: single
+    section_id: outputs
+    mode: beginner

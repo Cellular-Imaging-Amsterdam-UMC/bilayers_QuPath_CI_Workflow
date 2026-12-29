@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "steps": [
+    {
+      "id": "source",
+      "kind": "HCS_PLATE",
+      "x": 30,
+      "y": 60,
+      "settings": {
+        "keepOutputInProject": false
+      }
+    },
+    {
+      "id": "export",
+      "kind": "EXPORT",
+      "x": 410,
+      "y": 60,
+      "settings": {
+        "images": true
+      }
+    }
+  ],
+  "links": [
+    {
+      "source": "source",
+      "target": "export",
+      "port": "IMAGES"
+    }
+  ]
+}

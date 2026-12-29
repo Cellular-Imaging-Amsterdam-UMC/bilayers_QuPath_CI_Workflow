@@ -1,0 +1,6 @@
+*
+!run.sh
+!qupath_ci
+!qupath_ci/*.py
+!wrapper.py
+**/__pycache__

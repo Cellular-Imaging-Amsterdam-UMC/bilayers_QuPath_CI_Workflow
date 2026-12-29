@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "steps": [
+    {
+      "id": "source",
+      "kind": "INPUT",
+      "x": 30,
+      "y": 60,
+      "settings": {}
+    },
+    {
+      "id": "export",
+      "kind": "EXPORT",
+      "x": 410,
+      "y": 60,
+      "settings": {
+        "images": true
+      }
+    }
+  ],
+  "links": [
+    {
+      "source": "source",
+      "target": "export",
+      "port": "IMAGES"
+    }
+  ]
+}

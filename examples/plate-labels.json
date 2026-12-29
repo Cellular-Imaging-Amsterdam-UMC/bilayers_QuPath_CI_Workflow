@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "steps": [
+    {
+      "id": "source",
+      "kind": "HCS_PLATE",
+      "x": 30,
+      "y": 60,
+      "settings": {
+        "keepOutputInProject": false
+      }
+    },
+    {
+      "id": "cells",
+      "kind": "WATERSHED",
+      "x": 435,
+      "y": 325,
+      "settings": {
+        "detectionImage": "DAPI",
+        "threshold": 600,
+        "makeMeasurements": true
+      }
+    },
+    {
+      "id": "export",
+      "kind": "EXPORT",
+      "x": 840,
+      "y": 60,
+      "settings": {
+        "images": true,
+        "annotations": true,
+        "detectionLabels": true,
+        "detectionMeasurements": true
+      }
+    }
+  ],
+  "links": [
+    {
+      "source": "source",
+      "target": "cells",
+      "port": "IMAGES"
+    },
+    {
+      "source": "source",
+      "target": "export",
+      "port": "IMAGES"
+    },
+    {
+      "source": "cells",
+      "target": "export",
+      "port": "MEASUREMENTS"
+    },
+    {
+      "source": "cells",
+      "target": "export",
+      "port": "OBJECTS"
+    }
+  ]
+}

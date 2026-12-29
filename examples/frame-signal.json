@@ -1,0 +1,122 @@
+{
+  "version": 1,
+  "steps": [
+    {
+      "id": "input",
+      "kind": "INPUT",
+      "x": 45,
+      "y": 55,
+      "settings": {}
+    },
+    {
+      "id": "check",
+      "kind": "IMAGE_CHECK",
+      "x": 447,
+      "y": 55,
+      "settings": {
+        "calibration": true,
+        "channels": [],
+        "saturation": false,
+        "maxPercent": 1,
+        "onFailure": "STOP"
+      }
+    },
+    {
+      "id": "frames",
+      "kind": "MEASURE_FRAMES",
+      "x": 849,
+      "y": 55,
+      "settings": {
+        "names": [
+          "Signal"
+        ],
+        "thresholds": [
+          1
+        ],
+        "times": [
+          0,
+          60,
+          120
+        ],
+        "timeUnit": "s"
+      }
+    },
+    {
+      "id": "analysis",
+      "kind": "INTERACTIVE_ANALYSIS",
+      "x": 1251,
+      "y": 55,
+      "settings": {
+        "python": "",
+        "plots": [
+          {
+            "plot": "TIME",
+            "annotations": true,
+            "x": "Signal mean",
+            "summary": "MEAN",
+            "group": "NONE",
+            "title": "Signal",
+            "z": 1,
+            "t": 1,
+            "bins": 20
+          }
+        ]
+      }
+    },
+    {
+      "id": "save",
+      "kind": "SAVE_RESULTS",
+      "x": 1653,
+      "y": 55,
+      "settings": {
+        "text": false,
+        "tables": true,
+        "plots": true,
+        "images": false,
+        "pdf": false
+      }
+    },
+    {
+      "id": "export",
+      "kind": "EXPORT",
+      "x": 1251,
+      "y": 590,
+      "settings": {
+        "images": true,
+        "annotationMeasurements": true
+      }
+    }
+  ],
+  "links": [
+    {
+      "source": "input",
+      "target": "check",
+      "port": "IMAGES"
+    },
+    {
+      "source": "check",
+      "target": "frames",
+      "port": "IMAGES"
+    },
+    {
+      "source": "frames",
+      "target": "analysis",
+      "port": "MEASUREMENTS"
+    },
+    {
+      "source": "analysis",
+      "target": "save",
+      "port": "RESULTS"
+    },
+    {
+      "source": "check",
+      "target": "export",
+      "port": "IMAGES"
+    },
+    {
+      "source": "frames",
+      "target": "export",
+      "port": "MEASUREMENTS"
+    }
+  ]
+}
